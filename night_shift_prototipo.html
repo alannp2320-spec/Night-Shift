@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NIGHT SHIFT — Protótipo</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;background:#090b10;color:#e8e8e8;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+  #wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px}
+  #top{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:2px;color:#aeb5c0}
+  #game{width:min(960px,100%);aspect-ratio:16/9;max-height:70vh;border:1px solid #343a45;background:#10131a;image-rendering:pixelated;display:block}
+  #hint{width:min(960px,100%);font-size:12px;color:#aab0bb;text-align:center;line-height:1.4}
+  #controls{width:min(960px,100%);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .cluster{display:flex;gap:8px}
+  button{border:1px solid #4b5360;background:#1b202a;color:#f4f4f4;border-radius:10px;padding:12px 16px;font-size:14px;min-width:58px;touch-action:none}
+  button:active{background:#46505f;transform:scale(.97)}
+  #restart{font-size:12px;padding:8px 12px;min-width:auto}
+  @media(min-width:700px){#controls{display:none}#hint{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top"><span>NIGHT SHIFT</span><span id="status">TURNO 01 • 02:13 AM</span></div>
+  <canvas id="game" width="960" height="540" aria-label="Protótipo NIGHT SHIFT"></canvas>
+  <div id="hint">PC: A/D ou ←/→ para andar • E para interagir/esconder • Shift para correr. No celular, use os controles abaixo.</div>
+  <div id="controls">
+    <div class="cluster"><button id="left">◀</button><button id="right">▶</button></div>
+    <div class="cluster"><button id="hide">ESCONDER</button><button id="run">CORRER</button></div>
+  </div>
+  <button id="restart">REINICIAR PROTÓTIPO</button>
+</div>
+<script>
+(() => {
+const c=document.getElementById('game'),ctx=c.getContext('2d'),status=document.getElementById('status');
+const W=c.width,H=c.height,worldW=2200;
+let keys={},touch={left:false,right:false,run:false},player,assassin,camera,hidden,gameOver,won,elapsed,toast,toastTime;
+const platforms=[{x:0,y:440,w:worldW,h:100}];
+const locker={x:680,y:350,w:72,h:90};
+const exit={x:2050,y:340,w:80,h:100};
+function reset(){player={x:100,y:390,w:28,h:50,vx:0,vy:0,onGround:false};assassin={x:1500,y:382,w:34,h:58,speed:64,alert:0};camera=0;hidden=false;gameOver=false;won=false;elapsed=0;toast="Encontre a saída. Não deixe o homem te ver.";toastTime=4}
+reset();
+function say(t){toast=t;toastTime=2.5}
+function interact(){if(gameOver||won)return;if(Math.abs((player.x+player.w/2)-(locker.x+locker.w/2))<100){hidden=!hidden;say(hidden?"Você se escondeu. Fique em silêncio.":"Você saiu do esconderijo.");}else if(player.x>exit.x-100){won=true;say("Você conseguiu sair... por enquanto.");}else say("Nada para interagir aqui.");}
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key==='Enter'&&(gameOver||won))reset()});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function bind(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();touch[key]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();touch[key]=false}))}
+bind('left','left');bind('right','right');bind('run','run');
+document.getElementById('hide').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+document.getElementById('restart').onclick=reset;
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(t,x,y,size=18,col='#e8e8e8'){ctx.fillStyle=col;ctx.font=`${size}px monospace`;ctx.fillText(t,x,y)}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // distant hotel layers
+  let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#111722');grad.addColorStop(1,'#24212a');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(-camera*.35,0);
+  for(let i=0;i<12;i++){let x=i*210;rect(x,95,150,285,'#171d27');for(let j=0;j<3;j++){rect(x+18+j*43,125,24,48,'#252d39');rect(x+22+j*43,129,16,40,(i+j)%4===0?'#6b5944':'#111722')}}
+  ctx.restore();
+  // hallway walls and lights
+  rect(0,365,H?W:W,75,'#302d32');rect(0,440,W,100,'#17191f');
+  ctx.save();ctx.translate(-camera,0);
+  for(let x=0;x<worldW;x+=240){rect(x,350,5,90,'#4a4549');rect(x+50,75,95,8,'#393b43');rect(x+78,83,40,7,'#6d604c');}
+  // pipes
+  rect(0,105,worldW,7,'#343943');rect(0,119,worldW,3,'#252b34');
+  // doors
+  for(let x=250;x<worldW;x+=360){rect(x,245,105,195,'#292b32');rect(x+9,255,87,185,'#39343a');rect(x+80,340,5,5,'#b89b65');}
+  // locker
+  rect(locker.x,locker.y,locker.w,locker.h,'#53616a');rect(locker.x+8,locker.y+7,locker.w-16,locker.h-14,'#303c45');rect(locker.x+56,locker.y+42,5,5,'#c4b58a');
+  text("ARMÁRIO",locker.x-2,locker.y-12,12,'#b7c0c5');
+  // exit
+  rect(exit.x,exit.y,exit.w,100,'#182b2b');rect(exit.x+9,exit.y+9,exit.w-18,91,'#25413c');text("SAÍDA",exit.x+12,exit.y-12,14,'#a9c7b7');
+  // player
+  if(!hidden){rect(player.x,player.y+8,player.w,player.h-8,'#b6b4aa');rect(player.x+5,player.y,18,17,'#d1c6ad');rect(player.x+7,player.y+16,4,4,'#141820');rect(player.x+19,player.y+16,4,4,'#141820');rect(player.x+3,player.y+player.h-4,9,8,'#24232a');rect(player.x+18,player.y+player.h-4,9,8,'#24232a');}
+  // assassin silhouette
+  rect(assassin.x+7,assassin.y+14,20,44,'#090a0e');rect(assassin.x+5,assassin.y,24,24,'#08090c');rect(assassin.x+8,assassin.y+7,4,3,'#8d2727');rect(assassin.x+22,assassin.y+7,4,3,'#8d2727');rect(assassin.x,assassin.y+30,7,25,'#08090c');rect(assassin.x+27,assassin.y+30,7,25,'#08090c');
+  ctx.restore();
+  // vignette / darkness
+  let g=ctx.createRadialGradient(W/2,H/2,90,W/2,H/2,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.68)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // threat proximity tint
+  let d=Math.abs((assassin.x+17)-(player.x+14));if(!hidden&&d<420){ctx.fillStyle=`rgba(120,0,0,${(420-d)/420*.12})`;ctx.fillRect(0,0,W,H)}
+  // HUD
+  rect(18,18,190,52,'rgba(0,0,0,.55)');text("OBJETIVO",30,39,12,'#a8b1bd');text("ENCONTRE A SAÍDA",30,58,13,'#e2dfd5');
+  if(hidden){rect(350,18,260,38,'rgba(0,0,0,.6)');text("VOCÊ ESTÁ ESCONDIDO",365,43,15,'#c5d5cf')}
+  if(toastTime>0){rect(220,475,520,42,'rgba(0,0,0,.7)');text(toast,238,502,15,'#eee8dd')}
+  if(gameOver||won){rect(0,0,W,H,'rgba(0,0,0,.78)');text(won?"VOCÊ SOBREVIVEU":"ELE TE ENCONTROU",W/2-190,230,30,won?'#c2d8c8':'#c65a5a');text(won?"Mas o hotel ainda está esperando...":"Toque em REINICIAR para tentar novamente.",W/2-220,275,16,'#e7e0d8')}
+}
+let last=0;
+function loop(ts){let dt=Math.min((ts-last)/1000||0,0.04);last=ts;if(!gameOver&&!won){
+ elapsed+=dt;if(toastTime>0)toastTime-=dt;
+ let left=keys.a||keys.arrowleft||touch.left,right=keys.d||keys.arrowright||touch.right,run=keys.shift||touch.run;
+ let dir=(right?1:0)-(left?1:0);if(!hidden){player.x+=dir*(run?210:125)*dt;}
+ player.x=Math.max(0,Math.min(worldW-player.w,player.x));camera=Math.max(0,Math.min(worldW-W,player.x-W*.36));
+ let dist=Math.abs((assassin.x+17)-(player.x+14));
+ if(!hidden){if(dist<520){assassin.x+=Math.sign(player.x-assassin.x)*assassin.speed*dt*(dist<250?1.25:1);assassin.speed=Math.min(100,64+elapsed*.35)}}
+ else {assassin.x+=Math.sign(locker.x-assassin.x)*assassin.speed*.45*dt;}
+ if(!hidden&&dist<35)gameOver=true;
+ if(player.x>exit.x-45&&Math.abs(assassin.x-player.x)>120){won=true;}
+ status.textContent=`TURNO 01 • ${String(2+Math.floor(elapsed/60)).padStart(2,'0')}:${String(Math.floor(elapsed%60)).padStart(2,'0')} AM`;
+ }draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
