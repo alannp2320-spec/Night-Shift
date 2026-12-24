@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070809">
+<title>NIGHT SHIFT — Capítulo 1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050607;color:#eee9df;font-family:Georgia,serif;touch-action:none}
+#game{position:relative;width:100%;height:100dvh;background:#050607}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E")}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;font:10px monospace;letter-spacing:1px;text-shadow:0 2px 5px #000}
+.tag{padding:8px 9px;background:#090b0ddd;border:1px solid #ffffff2b}
+#objective{max-width:58%;text-align:right}
+#controls{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#joy{width:116px;height:116px;border:1px solid #ffffff70;border-radius:50%;background:#11151b99;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 2px 18px #0008}
+#stick{position:absolute;width:48px;height:48px;left:34px;top:34px;border:1px solid #ffffffa8;border-radius:50%;background:#77736bcc;box-shadow:0 2px 8px #0009;pointer-events:none}
+#lookArea{position:absolute;right:0;top:15%;width:58%;height:68%;z-index:1;touch-action:none}
+#actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto;position:relative;z-index:2}
+button{min-width:46px;min-height:42px;border:1px solid #ffffff55;border-radius:6px;background:#11151bdc;color:#f3eee7;font:11px monospace;touch-action:none}
+#actions button{min-width:86px}
+#hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:8px 12px;background:#08090be8;border:1px solid #ffffff38;font:11px monospace;text-align:center;display:none;max-width:90%}
+#dialog{display:none;position:absolute;left:12px;right:12px;bottom:116px;background:#080a0df2;border:1px solid #ffffff4d;padding:13px 15px;z-index:3;box-shadow:0 8px 30px #000}
+#who{font:10px monospace;letter-spacing:2px;color:#c66d61;margin-bottom:7px}
+#words{font-size:15px;line-height:1.5}
+#continue{display:block;margin:10px 0 0 auto;min-width:100px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#screen{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse,#1a1d20 0%,#050607 75%)}
+.panel{width:min(540px,100%);max-height:94%;overflow:auto;padding:24px 21px;background:#0b0e12f5;border:1px solid #9d92774d;box-shadow:0 20px 80px #000}
+.kicker{font:10px monospace;letter-spacing:3px;color:#bd5e52;text-transform:uppercase}
+h1{font-size:clamp(37px,10vw,58px);letter-spacing:5px;font-weight:normal;margin:10px 0 0}
+h2{font-weight:normal;font-size:25px;margin:8px 0 14px}
+p{font-size:15px;line-height:1.6;color:#d5d0c7}
+.small{font:10px/1.7 monospace;color:#aaa59a}
+.panel button{width:100%;height:48px;margin-top:12px;background:#4b211e;border-color:#a65c51;letter-spacing:1px}
+#toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#0b0c0de8;padding:8px 12px;border:1px solid #ffffff38;font:10px monospace;display:none;z-index:2}
+@media(min-width:700px){#controls{width:650px;left:calc(50% - 325px);right:auto}#pad{grid-template-columns:56px 56px 56px;grid-template-rows:50px 50px}#actions button{min-width:110px}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c" width="400" height="240"></canvas><div id="grain"></div>
+<div id="top"><div class="tag">NIGHT SHIFT <span id="chapter">/ PRÓLOGO</span></div><div class="tag" id="objective">OBJETIVO: FALE COM O GERENTE</div></div>
+<div id="toast"></div><div id="hint"></div>
+<div id="dialog"><div id="who">DANIEL</div><div id="words"></div><button id="continue">CONTINUAR</button></div>
+<div id="flash"></div>
+<div id="lookArea" aria-label="Arraste para virar a câmera"></div>
+<div id="controls"><div id="joy" aria-label="Analógico virtual"><div id="stick"></div></div><div id="actions"><button id="use">INTERAGIR</button><button id="light">LANTERNA: ON</button></div></div>
+<div id="screen"><div class="panel" id="intro">
+<div class="kicker">Uma história de terror em primeira pessoa</div><h1>NIGHT SHIFT</h1><div class="small">CAPÍTULO 1 — O PRIMEIRO TURNO</div>
+<p><b>23h47.</b> A chuva cobre a estrada quando Daniel chega ao Hotel Vale. Depois de semanas procurando emprego, ele aceita o turno da madrugada. O salário é alto. O gerente não explica o motivo da vaga estar aberta.</p>
+<p>Na recepção, há uma chave, um telefone antigo e um livro de registros. O relógio parece parado.</p>
+<p class="small">CONTROLES: use o analógico para andar. Arraste o dedo na parte direita da tela para virar a câmera. Aproxime-se dos objetos e toque em INTERAGIR. No computador, use WASD ou as setas.</p>
+<button id="begin">COMEÇAR O TURNO</button></div>
+<div class="panel" id="end" style="display:none"><div class="kicker">Fim da primeira parte</div><h2>O telefone ainda está tocando.</h2><p>Daniel encontrou o registro do funcionário desaparecido. A última frase foi escrita com tanta força que rasgou o papel:</p><p><i>“Ele não tem rosto. Mas sabe quando você está olhando.”</i></p><p>Ao longe, uma porta bate. O relógio da recepção finalmente começa a funcionar.</p><div class="small">NIGHT SHIFT — CONTINUA...</div><button id="again">JOGAR NOVAMENTE</button></div></div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height;
+const map=[
+"111111111111",
+"100000000001",
+"100000000001",
+"101100110101",
+"100000000001",
+"100100000001",
+"100100110001",
+"100000000001",
+"100000000001",
+"111111111111"
+];
+let x=2.0,y=2.0,a=0,light=true,active=false,paused=true,stage=0,key=false,monster=false,monsterX=9.2,monsterY=4.2,monsterStep=0;
+const held={f:false,b:false,l:false,r:false};
+const joy={x:0,y:0,pointer:null};
+const $=id=>document.getElementById(id), screen=$('screen'),intro=$('intro'),end=$('end'),dialog=$('dialog'),hint=$('hint');
+let after=null;
+function say(who,words,cb){$('who').textContent=who.toUpperCase();$('words').textContent=words;dialog.style.display='block';paused=true;after=cb||null}
+$('continue').onclick=()=>{dialog.style.display='none';paused=false;const fn=after;after=null;if(fn)fn()};
+function objective(t){$('objective').textContent='OBJETIVO: '+t}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+$('begin').onclick=()=>{screen.style.display='none';active=true;paused=false;say('Daniel','É só uma noite. Amanhã eu pego o pagamento e vou embora.');objective('FALE COM O GERENTE')};
+$('again').onclick=()=>location.reload();
+$('light').onclick=()=>{light=!light;$('light').textContent='LANTERNA: '+(light?'ON':'OFF')};
+const joyEl=$('joy'),stickEl=$('stick'),lookEl=$('lookArea');
+function moveJoy(e){
+ const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy,limit=r.width*.34,len=Math.hypot(dx,dy);
+ if(len>limit){dx=dx/len*limit;dy=dy/len*limit}
+ joy.x=dx/limit;joy.y=dy/limit;
+ stickEl.style.transform=`translate(${dx}px,${dy}px)`;
+}
+function resetJoy(){joy.x=0;joy.y=0;joy.pointer=null;stickEl.style.transform='translate(0px,0px)'}
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();joy.pointer=e.pointerId;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});
+joyEl.addEventListener('pointermove',e=>{if(joy.pointer===e.pointerId){e.preventDefault();moveJoy(e)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joyEl.addEventListener(ev,resetJoy));
+let lookPointer=null,lastLookX=0;
+lookEl.addEventListener('pointerdown',e=>{if(!active||paused)return;e.preventDefault();lookPointer=e.pointerId;lastLookX=e.clientX;lookEl.setPointerCapture(e.pointerId)});
+lookEl.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){e.preventDefault();const dx=e.clientX-lastLookX;a+=dx*.009;lastLookX=e.clientX}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>lookEl.addEventListener(ev,()=>{lookPointer=null}));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')held.f=true;if(e.key==='ArrowDown'||e.key==='s')held.b=true;if(e.key==='ArrowLeft'||e.key==='a')held.l=true;if(e.key==='ArrowRight'||e.key==='d')held.r=true;if(e.key===' '){e.preventDefault();interact()}});
+document.addEventListener('keyup',e=>{if(['ArrowUp','w'].includes(e.key))held.f=false;if(['ArrowDown','s'].includes(e.key))held.b=false;if(['ArrowLeft','a'].includes(e.key))held.l=false;if(['ArrowRight','d'].includes(e.key))held.r=false});
+function wall(px,py){return map[Math.floor(py)]?.[Math.floor(px)]!=='0'}
+function cast(){
+ g.fillStyle='#090b0e';g.fillRect(0,0,W,H/2);g.fillStyle='#151515';g.fillRect(0,H/2,W,H/2);
+ for(let col=0;col<W;col++){
+  const cam=2*col/W-1,ray=a+Math.atan(cam*.72);let d=0,hit=false;
+  while(d<16&&!hit){d+=.025;if(wall(x+Math.cos(ray)*d,y+Math.sin(ray)*d))hit=true}
+  const fix=d*Math.cos(Math.atan(cam*.72)),wh=Math.min(H,H/(fix+.1)),top=(H-wh)/2;
+  let shade=Math.max(9,Math.min(135,150-fix*13))*(light?Math.max(.22,1-Math.abs(cam)*.62):.22);
+  const edge=(Math.abs((x+Math.cos(ray)*d)%1)<.035||Math.abs((y+Math.sin(ray)*d)%1)<.035)?.72:1;shade*=edge;
+  g.fillStyle=`rgb(${shade*.78},${shade*.82},${shade*.88})`;g.fillRect(col,top,1,wh);
+  g.fillStyle='#08090b';g.fillRect(col,top+wh,1,H-top-wh);
+ }
+ // subtle floor seams
+ g.strokeStyle='#242528';g.lineWidth=.5;for(let yy=H/2+18;yy<H;yy+=17){g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke()}
+ drawObject(3.1,2.1,'desk');drawObject(7.2,2.2,'phone');drawObject(8.2,6.3,'note');drawObject(3.1,7.8,'key');drawObject(10.2,8.2,'exit');
+ if(monster)drawMonster();
+ const v=g.createRadialGradient(W/2,H/2,25,W/2,H/2,190);v.addColorStop(0,'transparent');v.addColorStop(1,'rgba(0,0,0,.78)');g.fillStyle=v;g.fillRect(0,0,W,H);
+}
+function project(ox,oy){let dx=ox-x,dy=oy-y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-a;ang=Math.atan2(Math.sin(ang),Math.cos(ang));return {dist,ang,sx:W/2+Math.tan(ang)*W*.68}}
+function drawObject(ox,oy,type){let p=project(ox,oy);if(Math.abs(p.ang)>.85||p.dist>.95)return;let size=Math.min(55,40/(p.dist+.15));g.fillStyle=type==='key'?'#b99c52':type==='phone'?'#17191c':type==='note'?'#b9b19c':type==='exit'?'#292b30':'#282321';g.fillRect(p.sx-size/2,H/2+12-size*.45,size,size*.55);if(type==='key'){g.fillStyle='#e6cb79';g.fillRect(p.sx-size*.3,H/2+8, size*.6,2)}}
+function drawMonster(){let p=project(monsterX,monsterY);if(Math.abs(p.ang)>.9||p.dist>7)return;let size=Math.min(150,100/(p.dist+.15));g.fillStyle='#020203';g.fillRect(p.sx-size*.19,H/2-size*.05,size*.38,size*1.1);g.fillStyle='#090a0b';g.beginPath();g.ellipse(p.sx,H/2-size*.23,size*.23,size*.28,0,0,Math.PI*2);g.fill();g.fillStyle='#000';g.fillRect(p.sx-size*.14,H/2-size*.29,size*.28,size*.3)}
+function render(){cast();requestAnimationFrame(render)}render();
+function d(ox,oy){return Math.hypot(x-ox,y-oy)}
+function nearest(){const items=[['desk',3.1,2.1],['phone',7.2,2.2],['note',8.2,6.3],['key',3.1,7.8],['exit',10.2,8.2]];return items.map(o=>({...{id:o[0]},dist:d(o[1],o[2])})).sort((p,q)=>p.dist-q.dist)[0]}
+function updateHint(){if(!active||paused)return;let n=nearest();const labels={desk:'INTERAGIR — BALCÃO / GERENTE',phone:'INTERAGIR — TELEFONE',note:'INTERAGIR — DOCUMENTO',key:'INTERAGIR — CHAVE',exit:'INTERAGIR — PORTA DE SAÍDA'};hint.textContent=n.dist<1.25?labels[n.id]||'':' ';hint.style.display=n.dist<1.25?'block':'none'}
+function interact(){if(!active||paused)return;let n=nearest();if(n.dist>1.25){toast('Não há nada para interagir aqui.');return}
+ if(n.id==='desk'&&stage===0){stage=1;objective('ATENDA O TELEFONE');say('Sr. Augusto — Gerente','Você é Daniel. Ótimo. Três regras. Nunca abra o quarto 09. Se o telefone tocar depois das três, não diga seu nome. E se encontrar um hóspede sem rosto, volte para a recepção. Entendeu?');}
+ else if(n.id==='phone'&&stage===1){stage=2;objective('LEIA O DOCUMENTO NO CORREDOR');say('Telefone','(chiado) Alô...? Você precisa sair daí. O funcionário anterior tentou avisar. O gerente sabe o que existe no quarto 09. Ele está atrás de você.');}
+ else if(n.id==='note'&&stage===2){stage=3;objective('ENCONTRE A CHAVE PERTO DO DEPÓSITO');say('Documento encontrado','REGISTRO DE OCORRÊNCIA — funcionário desaparecido. “O hóspede do quarto 09 não aparece nas câmeras. Não tem rosto. Ontem ele estava no fim do corredor. Quando pisquei, estava mais perto.”',()=>{monster=true;monsterStep=0;$('flash').style.opacity='.85';setTimeout(()=>$('flash').style.opacity='0',120);toast('Você ouviu passos atrás de você...')});}
+ else if(n.id==='key'&&stage>=3&&!key){key=true;stage=4;objective('VOLTE À PORTA DE SAÍDA');say('Daniel','Uma chave antiga... Está escrito DEPÓSITO. Por que estava escondida aqui?');}
+ else if(n.id==='exit'&&stage>=4&&key){screen.style.display='flex';intro.style.display='none';end.style.display='block';paused=true;}
+ else if(n.id==='exit'&&!key){toast('A porta está trancada. Preciso encontrar a chave.')}
+ else {toast('Não há nada novo aqui.')}
+}
+$('use').onclick=interact;
+function loop(){if(active&&!paused){let nx=x,ny=y;
+ const forward=(held.f?1:0)-(held.b?1:0)-joy.y;
+ const strafe=(held.r?1:0)-(held.l?1:0)+joy.x;
+ if(held.l)a-=.045;if(held.r)a+=.045;
+ nx+=(Math.cos(a)*forward-Math.sin(a)*strafe)*.045;
+ ny+=(Math.sin(a)*forward+Math.cos(a)*strafe)*.045;
+ if(!wall(nx,y))x=nx;if(!wall(x,ny))y=ny;
+ if(monster){monsterStep++;let vx=x-monsterX,vy=y-monsterY,dd=Math.hypot(vx,vy);if(dd>1.15){monsterX+=vx/dd*.008;monsterY+=vy/dd*.008}else{monster=false;say('Daniel','NÃO! Aquilo estava perto demais. Preciso correr!');}}
+ updateHint()}requestAnimationFrame(loop)}loop();
+})();
+</script>
+</body></html>
