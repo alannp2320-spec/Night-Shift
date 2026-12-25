@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#090909">
+<title>NIGHT SHIFT — Capítulo 1: O Primeiro Turno</title>
+<style>
+:root{--gold:#c6a36b;--paper:#d8c8a6;--dark:#090909}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:var(--paper);font-family:Georgia,serif;touch-action:none}
+#game{position:fixed;inset:0;background:#080808}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:absolute;inset:0;pointer-events:none}
+#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;font:12px monospace;color:#d6c6a5;text-shadow:0 2px 4px #000}
+#objective{position:absolute;top:42px;left:14px;max-width:70%;font:12px monospace;color:#d9c7a0;text-shadow:0 2px 4px #000}
+#hint{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);font:12px monospace;color:#fff;background:#000a;padding:8px 12px;border:1px solid #8b7652;display:none;text-align:center;max-width:80%}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #ffffff99;border-radius:50%;transform:translate(-50%,-50%)}
+#dialog{position:absolute;left:5%;right:5%;bottom:8%;background:linear-gradient(#17130fef,#080706f5);border:1px solid #9c8055;padding:14px 16px;display:none;pointer-events:auto;box-shadow:0 0 25px #000}
+#speaker{font:bold 13px monospace;color:var(--gold);margin-bottom:7px}#line{font-size:15px;line-height:1.4;min-height:42px}#next{margin-top:10px;background:#59452d;color:#fff0d2;border:1px solid #b49667;padding:8px 15px;font:12px monospace;float:right}
+#choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#choices button{background:#30251b;color:#ead8b4;border:1px solid #92744e;padding:9px;font:12px monospace}
+#controls{position:absolute;inset:0;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:25px;width:116px;height:116px;border:1px solid #ffffff55;border-radius:50%;background:#17171766;pointer-events:auto}
+#nub{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#b9a27a77;border:1px solid #d9c49a99}
+#actions{position:absolute;right:18px;bottom:25px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.act{width:58px;height:46px;background:#16120ed9;border:1px solid #a68b61;color:#e7d5b0;border-radius:8px;font:11px monospace}
+#inventory{position:absolute;top:70px;right:14px;font:11px monospace;text-align:right;color:#d6c6a5;text-shadow:0 2px 4px #000}
+#toast{position:absolute;top:27%;left:50%;transform:translateX(-50%);background:#050505df;border:1px solid #987b52;padding:12px 15px;max-width:85%;font:13px monospace;text-align:center;display:none}
+#start,#pause,#end{position:absolute;inset:0;background:radial-gradient(ellipse,#252019 0%,#080706 72%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5}
+.panel{max-width:520px}.title{font-size:clamp(35px,8vw,62px);letter-spacing:7px;color:#d4c09a;text-shadow:0 0 22px #8a1d13;margin:0 0 6px}.sub{font:12px monospace;letter-spacing:2px;color:#9d8968}.story{font-size:15px;line-height:1.6;color:#d1c4aa;margin:22px auto;max-width:460px}
+.primary{background:#6b1e18;color:#f4e5c9;border:1px solid #b18a61;padding:13px 22px;font:13px monospace;letter-spacing:1px;margin:6px}
+.small{font:11px monospace;color:#9e927d;line-height:1.6;margin-top:15px}
+#rotate{display:none;position:absolute;inset:0;background:#050505;z-index:10;align-items:center;justify-content:center;text-align:center;font:14px monospace;padding:30px}
+@media(orientation:portrait){#rotate{display:flex}}
+@media(orientation:landscape){#rotate{display:none}}
+</style></head>
+<body>
+<div id="game"><canvas id="view" width="480" height="270"></canvas>
+<div id="hud"><div id="top"><span>NIGHT SHIFT</span><span id="clock">23:47</span></div><div id="objective">OBJETIVO: Fale com o gerente.</div><div id="inventory">INVENTÁRIO: vazio</div><div id="cross"></div><div id="hint"></div><div id="toast"></div>
+<div id="dialog"><div id="speaker">SR. AUGUSTO</div><div id="line"></div><div id="choices"></div><button id="next">CONTINUAR ▸</button></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><div id="actions"><button class="act" id="interact">INTERAGIR</button><button class="act" id="flash">LANTERNA</button><button class="act" id="bag">ITENS</button></div></div>
+</div></div>
+<div id="start"><div class="panel"><h1 class="title">NIGHT SHIFT</h1><div class="sub">CAPÍTULO 1 — O PRIMEIRO TURNO</div><p class="story">23:47. A chuva cai sobre o Hotel Vale. Daniel aceitou um emprego temporário na recepção. O gerente, Sr. Augusto, deixou três regras sobre o balcão. O turno parecia simples… até o telefone tocar.</p><button class="primary" id="begin">INICIAR TURNO</button><button class="primary" id="loadgame">CONTINUAR SALVO</button><div class="small">JOGO EM PRIMEIRA PESSOA • USE O ANALÓGICO PARA ANDAR<br>ARRASTE O LADO DIREITO PARA OLHAR • TOQUE EM INTERAGIR</div></div></div>
+<div id="pause" style="display:none"><div class="panel"><h2>PAUSADO</h2><button class="primary" id="resume">VOLTAR</button><button class="primary" id="save">SALVAR JOGO</button></div></div>
+<div id="end" style="display:none"><div class="panel"><h2 id="endtitle">FIM DE TURNO</h2><p id="endtext" class="story"></p><button class="primary" id="restart">RECOMEÇAR CAPÍTULO</button></div></div>
+<div id="rotate">VIRE O CELULAR PARA JOGAR NA HORIZONTAL.</div>
+<script>
+(()=>{
+const c=document.getElementById('view'),ctx=c.getContext('2d'),W=480,H=270;
+const $=id=>document.getElementById(id);
+let started=false,paused=false,dialog=false,flash=false,hasKey=false,hasNote=false,hasTape=false,phoneAnswered=false,doorUnlocked=false,monsterActive=false,monsterSeen=false,gameOver=false,endingChoice='',time=0,elapsed=0,last=0,toastTimer=0;
+let px=2.5,py=3.5,pa=0,health=100,monster={x:10.5,y:10.5,active:false,speed:.65},objective='Fale com o gerente.',interactTarget=null,dialogue=[],dIndex=0,dialogueDone=false,choiceMade=false,doorOpen=false,activeDialogueOwner='',audioCtx=null,rainNode=null,phoneRinging=false,phoneTimer=0,steps=0;
+const map=[
+'1111111111111111',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1000111111000001',
+'1000100001000001',
+'1000100001000001',
+'1111100001111101',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1000000000000001',
+'1111111111111111'];
+const props=[
+{x:4.1,y:3.2,name:'Balcão da recepção',type:'desk'},
+{x:2.1,y:5.4,name:'Sofá antigo',type:'sofa'},
+{x:3.2,y:2.2,name:'Telefone antigo',type:'phone'},
+{x:5.7,y:2.2,name:'Livro de registro',type:'book'},
+{x:7.2,y:2.2,name:'Chave enferrujada',type:'key'},
+{x:9.4,y:3.3,name:'Quadro torto',type:'picture'},
+{x:12.5,y:3.4,name:'Relógio parado',type:'clock'},
+{x:8.1,y:8.8,name:'Porta do quarto 09',type:'door'},
+{x:11.5,y:10.5,name:'Bilhete amassado',type:'note'},
+{x:13.2,y:12.5,name:'Gravador portátil',type:'tape'}
+];
+let manager={x:4.6,y:2.5};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]!=='0'}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';toastTimer=3}
+function setObj(t){objective=t;$('objective').textContent='OBJETIVO: '+t}
+function inv(){let a=[];if(hasKey)a.push('chave');if(hasNote)a.push('bilhete');if(hasTape)a.push('gravador');$('inventory').textContent='INVENTÁRIO: '+(a.join(', ')||'vazio')}
+function startDialog(name,lines,choices=[]){activeDialogueOwner=name;dialog=true;dialogue=lines;dIndex=0;$('speaker').textContent=name;$('dialog').style.display='block';$('choices').innerHTML='';$('next').style.display='inline-block';showLine();if(choices.length){$('next').style.display='none';choices.forEach((ch,i)=>{let b=document.createElement('button');b.textContent=ch[0];b.onclick=()=>{endingChoice=ch[1];$('choices').innerHTML='';$('next').style.display='inline-block';dialogue=ch[2];dIndex=0;showLine();};$('choices').appendChild(b)})}}
+function showLine(){$('line').textContent=dialogue[dIndex]||''}
+function nextLine(){if(!dialog)return;if(dIndex<dialogue.length-1){dIndex++;showLine()}else{dialog=false;$('dialog').style.display='none';onDialogEnd()}}
+function onDialogEnd(){if(!dialogueDone){dialogueDone=true;setObj('Leia o livro de registro no balcão.');toast('O turno começou. Explore a recepção.')}else if(phoneAnswered){setObj('Encontre o bilhete do funcionário anterior.')} }
+function canSee(x,y){let dx=x-px,dy=y-py,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;return dist<2.0&&Math.abs(ang)<.75&&!rayBlocked(x,y)}
+function rayBlocked(x,y){let n=20;for(let i=1;i<n;i++){let t=i/n;if(wall(px+(x-px)*t,py+(y-py)*t))return true}return false}
+function target(){let best=null,bd=1.65;for(const p of props){let d=Math.hypot(p.x-px,p.y-py);if(d<bd&&canSee(p.x,p.y)){best=p;bd=d}}let d=Math.hypot(manager.x-px,manager.y-py);if(d<2&&canSee(manager.x,manager.y)&&d<bd)best={name:'Sr. Augusto',type:'manager',x:manager.x,y:manager.y};if(monsterActive){let md=Math.hypot(monster.x-px,monster.y-py);if(md<2.1&&canSee(monster.x,monster.y))best={name:'Homem sem rosto',type:'monster',x:monster.x,y:monster.y}}return best}
+function interact(){if(!started||paused||dialog)return;let t=target();if(!t){toast('Não há nada para interagir aqui.');return}
+switch(t.type){
+case'manager':if(!dialogueDone){startDialog('SR. AUGUSTO',['Daniel, certo? Chegou um pouco antes da meia-noite. Ótimo. O Hotel Vale está quase vazio, mas esta noite você vai ficar sozinho na recepção.','Antes de começar, preciso que siga três regras. A primeira: nunca abra o quarto 09. Nem se alguém pedir.','A segunda: se o telefone tocar depois das três da manhã, não diga seu nome.','A terceira: se encontrar um hóspede sem rosto, volte imediatamente para a recepção. Não tente conversar.','O funcionário do turno anterior pediu demissão. Deixou algumas coisas por aqui. Leia o livro e não saia do prédio.','Alguma pergunta, Daniel?'],[['Por que o quarto 09 é proibido?','room',['Porque está em reforma. É só isso que precisa saber. Agora, vá trabalhar.']],['O que aconteceu com o outro funcionário?','worker',['Ele viu algo que não devia. E você não quer repetir o erro dele.']],['Entendi.','ok',['Muito bem. O livro de registro está no balcão. Boa sorte.']]])}else startDialog('SR. AUGUSTO',['Eu já expliquei as regras, Daniel. Faça seu trabalho.']);break;
+case'book':if(!hasNote){hasNote=true;inv();startDialog('LIVRO DE REGISTRO',['Entre as páginas, há uma anotação escrita às pressas: “O homem sem rosto não aparece nas câmeras. Ele só se aproxima quando você olha para outro lado.”','No rodapé, alguém escreveu: “Augusto está mentindo sobre o quarto 09.”']);setObj('Atenda o telefone quando ele tocar.')}else toast('Você já leu o livro.');break;
+case'phone':if(!phoneAnswered){phoneAnswered=true;startDialog('TELEFONE',['O aparelho chia. Uma voz sussurra: “Daniel… escute com atenção. O gerente sabe o que existe no quarto 09. Ele está atrás de você.”','A ligação cai. Por um instante, você escuta uma respiração do outro lado da linha.']);setObj('Procure o bilhete do funcionário anterior.')}else toast('A linha está muda.');break;
+case'key':if(!hasKey){hasKey=true;inv();toast('Você pegou a chave enferrujada.');setObj('Encontre o quarto 09 no corredor.')}break;
+case'note':if(!hasNote){hasNote=true;inv()}startDialog('BILHETE',['“Se você encontrou isto, não confie no gerente. A porta 09 não leva a um quarto. Ela leva para onde ele guarda os hóspedes que desapareceram.”','“Pegue a chave. Se ouvir passos atrás de você, não olhe para trás.”']);setObj('Investigue a porta do quarto 09.');break;
+case'door':if(!hasKey){toast('A porta está trancada. Precisa de uma chave.');}else if(!doorUnlocked){doorUnlocked=true;startDialog('PORTA 09',['A chave gira sozinha na fechadura. Do outro lado, algo arranha a madeira… três vezes.','Uma voz baixa diz: “Daniel… finalmente.”']);setObj('Volte para a recepção. Algo está no corredor.');monsterActive=true;monster.x=12.7;monster.y=8.8;}else{doorOpen=!doorOpen;toast(doorOpen?'A porta se abriu para uma escuridão impossível.':'Você fechou a porta.');}break;
+case'tape':if(!hasTape){hasTape=true;inv();startDialog('GRAVADOR',['A fita reproduz uma gravação antiga. É a voz do gerente: “O próximo funcionário vai servir. Todos servem, cedo ou tarde.”','Depois, uma segunda voz, quase idêntica à sua, responde: “Eu já estou aqui.”']);setObj('Volte à recepção e confronte o gerente.')}break;
+case'monster':monsterSeen=true;health-=20;toast('O homem sem rosto está perto demais! CORRA!');if(health<=0)finish(false);break;
+default:toast('Nada acontece.')}
+}
+function finish(win){gameOver=true;$('end').style.display='flex';$('endtitle').textContent=win?'FIM DO CAPÍTULO 1':'VOCÊ FOI ENCONTRADO';$('endtext').textContent=win?'A chuva continua. O telefone toca uma última vez. Do outro lado, sua própria voz sussurra: “O segundo turno já começou.”':'O corredor fica em silêncio. Na recepção, o relógio continua marcando 23:47. Um novo funcionário acaba de chegar.'}
+function move(dt){if(dialog||paused||!started||gameOver)return;let f=moveF,s=moveS,spd=2.25;let nx=px+(Math.cos(pa)*f-Math.sin(pa)*s)*spd*dt,ny=py+(Math.sin(pa)*f+Math.cos(pa)*s)*spd*dt;if(!wall(nx,py))px=nx;if(!wall(px,ny))py=ny;if(Math.abs(f)+Math.abs(s)>.1)steps+=dt*8;
+if(monsterActive){let dx=px-monster.x,dy=py-monster.y,d=Math.hypot(dx,dy);if(d>.45){let vx=dx/d*monster.speed*dt,vy=dy/d*monster.speed*dt;if(!wall(monster.x+vx,monster.y))monster.x+=vx;if(!wall(monster.x,monster.y+vy))monster.y+=vy;}if(d<.65){health-=dt*22;if(health<=0)finish(false)}}
+}
+let moveF=0,moveS=0,joyId=null,joyOrigin=null;
+const stick=$('stick'),nub=$('nub');
+stick.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;joyOrigin={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY};},{passive:false});
+stick.addEventListener('touchmove',e=>{for(let t of e.changedTouches)if(t.identifier===joyId){let dx=t.clientX-joyOrigin.x,dy=t.clientY-joyOrigin.y,m=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);nub.style.left=(34+Math.cos(a)*m)+'px';nub.style.top=(34+Math.sin(a)*m)+'px';moveS=Math.cos(a)*m/42;moveF=-Math.sin(a)*m/42;}},{passive:false});
+function resetJoy(){joyId=null;moveF=moveS=0;nub.style.left='34px';nub.style.top='34px'}
+stick.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===joyId)resetJoy()});stick.addEventListener('touchcancel',resetJoy);
+let lookTouch=null,lastX=0;document.addEventListener('touchstart',e=>{for(let t of e.changedTouches){if(t.clientX>innerWidth*.42&&!e.target.closest('button')&&!e.target.closest('#stick')){lookTouch=t.identifier;lastX=t.clientX}}},{passive:true});
+document.addEventListener('touchmove',e=>{for(let t of e.changedTouches)if(t.identifier===lookTouch){let dx=t.clientX-lastX;pa+=dx*.008;lastX=t.clientX}},{passive:true});
+document.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===lookTouch)lookTouch=null});
+let keys={};document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')togglePause()});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+$('interact').onclick=interact;$('next').onclick=nextLine;$('flash').onclick=()=>{flash=!flash;toast(flash?'Lanterna ligada.':'Lanterna desligada.')};
+$('bag').onclick=()=>toast('Inventário: '+(hasKey?'Chave. ':'')+(hasNote?'Bilhete. ':'')+(hasTape?'Gravador. ':'')||'Vazio.');
+function startAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let n=audioCtx.createBufferSource(),buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.035;n.buffer=buf;n.loop=true;let f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;let g=audioCtx.createGain();g.gain.value=.22;n.connect(f);f.connect(g);g.connect(audioCtx.destination);n.start();rainNode=g;}catch(e){}}
+function beep(freq=440,dur=.25){if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.06,audioCtx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
+$('begin').onclick=()=>{startAudio();started=true;$('start').style.display='none';startDialog('DANIEL',['23:47. A chuva bate nas janelas do Hotel Vale. Você ajeita o uniforme e olha para a recepção vazia.','O gerente está atrás do balcão, esperando. É melhor falar com ele antes de começar.']);};
+$('resume').onclick=()=>togglePause(false);$('save').onclick=()=>{localStorage.setItem('nightshift_save',JSON.stringify({px,py,pa,hasKey,hasNote,hasTape,phoneAnswered,doorUnlocked,monsterActive,monsterX:monster.x,monsterY:monster.y,dialogueDone,objective,health,elapsed}));toast('Jogo salvo neste aparelho.');};$('loadgame').onclick=()=>{let raw=localStorage.getItem('nightshift_save');if(!raw){toast('Nenhum jogo salvo neste aparelho.');return}try{let d=JSON.parse(raw);px=d.px;py=d.py;pa=d.pa;hasKey=!!d.hasKey;hasNote=!!d.hasNote;hasTape=!!d.hasTape;phoneAnswered=!!d.phoneAnswered;doorUnlocked=!!d.doorUnlocked;monsterActive=!!d.monsterActive;monster.x=d.monsterX||10.5;monster.y=d.monsterY||10.5;dialogueDone=!!d.dialogueDone;health=d.health||100;elapsed=d.elapsed||0;setObj(d.objective||'Continue sua investigação.');inv();startAudio();started=true;$('start').style.display='none';toast('Jogo carregado.');}catch(e){toast('Não foi possível carregar o salvamento.')}};$('restart').onclick=()=>location.reload();
+function togglePause(force){paused=force===undefined?!paused:force;$('pause').style.display=paused?'flex':'none'}
+function draw(){ctx.fillStyle='#090909';ctx.fillRect(0,0,W,H);
+let grad=ctx.createLinearGradient(0,0,0,H/2);grad.addColorStop(0,'#08090b');grad.addColorStop(1,'#28221b');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H/2);ctx.fillStyle='#17130f';ctx.fillRect(0,H/2,W,H/2);
+let zbuf=[];for(let x=0;x<W;x++){let ra=pa+(x/W-.5)*1.08,rx=Math.cos(ra),ry=Math.sin(ra),dist=0,hit=0;while(dist<18&&!hit){dist+=.035;if(wall(px+rx*dist,py+ry*dist))hit=1}let corrected=dist*Math.cos(ra-pa);zbuf[x]=corrected;let h=Math.min(H,H/(corrected+.08)),top=H/2-h/2;let tx=Math.floor((px+rx*dist)*8)%2,shade=clamp(190-corrected*16,22,165);ctx.fillStyle=`rgb(${shade*(tx?.72:1)},${shade*(tx?.65:.88)},${shade*(tx?.55:.72)})`;ctx.fillRect(x,top,1,h);ctx.fillStyle=`rgba(0,0,0,${clamp(corrected/13,.1,.8)})`;ctx.fillRect(x,top,1,h)}
+// floorboards and ceiling lights
+for(let i=0;i<9;i++){let yy=H/2+Math.pow(i/9,2)*H/2;ctx.strokeStyle='#5b4933';ctx.globalAlpha=.22;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke()}ctx.globalAlpha=1;
+const sprites=[...props.map(p=>({...p,color:p.type==='door'?'#4a251e':p.type==='phone'?'#171515':p.type==='manager'?'#7c6b55':'#756044'})),{...manager,name:'Sr. Augusto',type:'manager',color:'#75624e'}];if(monsterActive)sprites.push({x:monster.x,y:monster.y,type:'monster',color:'#080808'});
+sprites.sort((a,b)=>Math.hypot(b.x-px,b.y-py)-Math.hypot(a.x-px,a.y-py));
+for(const s of sprites){let dx=s.x-px,dy=s.y-py,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-pa;while(ang>Math.PI)ang-=2*Math.PI;while(ang< -Math.PI)ang+=2*Math.PI;if(Math.abs(ang)>.72||d<.2)continue;let sx=W/2+Math.tan(ang)*W*.8,sh=Math.min(170,100/(d+.1)),sy=H/2+sh*.1;if(sx<0||sx>W)continue;if(zbuf[Math.floor(sx)]<d-.2)continue;
+if(s.type==='manager'){ctx.fillStyle='#17130f';ctx.fillRect(sx-sh*.2,sy-sh*.8,sh*.4,sh*.8);ctx.fillStyle='#b39a77';ctx.fillRect(sx-sh*.12,sy-sh*.96,sh*.24,sh*.23);ctx.fillStyle='#211a15';ctx.fillRect(sx-sh*.12,sy-sh*.72,sh*.24,sh*.12);ctx.fillStyle='#090909';ctx.fillRect(sx-sh*.06,sy-sh*.88,sh*.035,sh*.025);ctx.fillRect(sx+sh*.03,sy-sh*.88,sh*.035,sh*.025)}
+else if(s.type==='monster'){ctx.fillStyle='#030303';ctx.fillRect(sx-sh*.2,sy-sh,sh*.4,sh);ctx.fillStyle='#080808';ctx.beginPath();ctx.ellipse(sx,sy-sh*.93,sh*.18,sh*.23,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#160e0e';ctx.fillRect(sx-sh*.09,sy-sh*.9,sh*.18,sh*.02)}
+else{ctx.fillStyle=s.color;let size=clamp(35/(d+.3),5,32);ctx.fillRect(sx-size/2,sy-size/2,size,size*.65);ctx.fillStyle='#b79a6b';ctx.fillRect(sx-size/2,sy-size/2,size,size*.08)}
+}
+if(flash){let g=ctx.createRadialGradient(W/2,H/2,5,W/2,H/2,190);g.addColorStop(0,'#fff3cf33');g.addColorStop(1,'#000000dd');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}else{let g=ctx.createRadialGradient(W/2,H/2,35,W/2,H/2,250);g.addColorStop(0,'#00000000');g.addColorStop(1,'#000000b8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+// subtle grain
+ctx.fillStyle='#ffffff08';for(let i=0;i<80;i++){let x=(i*67+time*13)%W,y=(i*43+time*9)%H;ctx.fillRect(x,y,1,1)}
+}
+function loop(ts){let dt=Math.min(.04,(ts-last)/1000||0);last=ts;time+=dt;if(started&&!paused&&!dialog&&!gameOver){elapsed+=dt;let mins=Math.floor(elapsed/20);let total=47+mins;let hh=23+Math.floor(total/60);let mm=total%60;$('clock').textContent=String(hh%24).padStart(2,'0')+':'+String(mm).padStart(2,'0');move(dt);if(elapsed>45&&!phoneAnswered&&!phoneRinging){phoneRinging=true;beep(720,.4);setTimeout(()=>beep(560,.4),430);toast('O telefone começou a tocar.');}if(phoneRinging&&elapsed>48){phoneRinging=false;let p=props.find(x=>x.type==='phone');if(Math.hypot(p.x-px,p.y-py)<2.3)toast('O telefone toca sem parar. Vá atendê-lo.');}
+if(elapsed>100&&monsterActive&&!monsterSeen&&Math.random()<.002)toast('Você sente que alguém está observando.');}
+let t=target();if(started&&!dialog&&!paused&&!gameOver){$('hint').style.display=t?'block':'none';$('hint').textContent=t?'TOQUE EM INTERAGIR: '+t.name:''}else $('hint').style.display='none';
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.display='none'}draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
